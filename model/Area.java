@@ -8,9 +8,11 @@ import java.util.List;
 public class Area {
     private String nome;
     private String codigo;
-    private ArrayList<Curso> cursos;
+    private List<Curso> cursos;
 
     public Area(String nome, String codigo) throws DadoInvalidoException {
+        if (nome.trim().isEmpty()) throw new DadoInvalidoException("O nome da área não pode ficar vazio.");
+        if (codigo.trim().isEmpty()) throw new DadoInvalidoException("O código da área não pode ficar vazio.");
         this.nome = nome;
         this.codigo = codigo;
         this.cursos = new ArrayList<>();

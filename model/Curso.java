@@ -7,9 +7,11 @@ import java.util.List;
 
 public class Curso implements Comparable<Curso> {
     private String nome, codigo;
-    private ArrayList<Aluno> alunos;
+    private List<Aluno> alunos;
 
     public Curso(String nome, String codigo) throws DadoInvalidoException {
+        if (nome.trim().isEmpty()) throw new DadoInvalidoException("O nome do curso não pode ficar vazio.");
+        if (codigo.trim().isEmpty()) throw new DadoInvalidoException("O código do curso não pode ficar vazio.");
         this.nome = nome;
         this.codigo = codigo;
         this.alunos = new ArrayList<>();
@@ -43,7 +45,7 @@ public class Curso implements Comparable<Curso> {
     }
 
     public List<Ingressante> ingressantes(){
-        ArrayList<Ingressante> ingressantes = new ArrayList<>();
+        List<Ingressante> ingressantes = new ArrayList<>();
         for (Aluno a : alunos){
             if (a instanceof Ingressante i){
                 ingressantes.add(i);
@@ -53,7 +55,7 @@ public class Curso implements Comparable<Curso> {
     }
 
     public List<Ingressante> ingressantes(int semestre){
-        ArrayList<Ingressante> ingressantes = new ArrayList<>();
+        List<Ingressante> ingressantes = new ArrayList<>();
         for (Aluno a : alunos){
             if (a instanceof Ingressante i && i.getSemIngresso() == semestre){
                 ingressantes.add(i);
@@ -74,10 +76,12 @@ public class Curso implements Comparable<Curso> {
         return alunos;
     }
 
-    // TODO (Guilherme): nome e, no empate, código
+    /** Ordem natural: nome do curso e, no empate, código. */
     @Override
     public int compareTo(Curso outro) {
-        return 0;
+        int porNome = this.nome.compareTo(outro.nome);
+        if (porNome != 0) return porNome;
+        return this.codigo.compareTo(outro.codigo);
     }
 
     @Override
