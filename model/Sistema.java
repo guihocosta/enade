@@ -71,7 +71,7 @@ public class Sistema {
             }
         }
 
-        cursosArea.sort(new ComparadorDesempenho());
+        Collections.sort(cursosArea, new ComparadorDesempenho());
         return cursosArea;
     }
 

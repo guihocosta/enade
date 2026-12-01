@@ -3,7 +3,6 @@ package app;
 import dao.SistemaDAO;
 import exception.DadoInvalidoException;
 import exception.EnadeException;
-import exception.FimDaEntradaException;
 import exception.PersistenciaException;
 import model.*;
 
@@ -54,12 +53,10 @@ public class Entrada {
      * @param msg: Mensagem que será exibida ao usuário
      * @param input: Um objeto da classe Scanner de onde a entrada está sendo lida
      * @return Uma String contendo a linha que foi lida
-     * @throws FimDaEntradaException Se a entrada acabou
      */
     public static String lerLinha(String msg, Scanner input) {
         // Imprime uma mensagem ao usuário, lê uma e retorna esta linha
         System.out.print(msg);
-        if (!input.hasNextLine()) throw new FimDaEntradaException();
         String linha = input.nextLine();
         return linha;
     }
@@ -75,7 +72,7 @@ public class Entrada {
         // Imprime uma mensagem ao usuário, lê uma linha contendo um inteiro e retorna este inteiro
         String linha = Entrada.lerLinha(msg, input);
         try {
-            return Integer.parseInt(linha.trim());
+            return Integer.parseInt(linha);
         } catch (NumberFormatException e) {
             throw new DadoInvalidoException("\"" + linha + "\" não é um número inteiro válido.");
         }
@@ -91,14 +88,11 @@ public class Entrada {
     private static double lerDouble(String msg, Scanner input) throws DadoInvalidoException {
         // Imprime uma mensagem ao usuário, lê uma linha contendo um double e retorna este double
         String linha = Entrada.lerLinha(msg, input);
-        // parseDouble também aceita "NaN" e "Infinity", que não servem como nota
         try {
-            double valor = Double.parseDouble(linha.trim());
-            if (Double.isFinite(valor)) return valor;
+            return Double.parseDouble(linha);
         } catch (NumberFormatException e) {
-            // Cai no erro abaixo, o mesmo dos valores que não são finitos.
+            throw new DadoInvalidoException("\"" + linha + "\" não é um número válido (use ponto nas casas decimais).");
         }
-        throw new DadoInvalidoException("\"" + linha + "\" não é um número válido (use ponto nas casas decimais).");
     }
 
     /**
@@ -126,13 +120,17 @@ public class Entrada {
                 "2) Relatórios\n" +
                 "0) Sair\n";
 
-        while (true) {
+        int op = 0;
+        boolean continua = true;
+        while (continua) {
             try {
-                return Entrada.lerOpcao(msg, 2, input);
+                op = Entrada.lerOpcao(msg, 2, input);
+                continua = false;
             } catch (DadoInvalidoException e) {
                 Entrada.imprimirErro(e);
             }
         }
+        return op;
     }
 
     /**
@@ -150,11 +148,12 @@ public class Entrada {
                 "6) Cadastrar Resultado de Prova\n" +
                 "0) Voltar\n";
 
-        while (true) {
+        int op = 0;
+        boolean continua = true;
+        while (continua) {
             try {
-                switch (Entrada.lerOpcao(msg, 6, input)) {
-                    case 0:
-                        return false;
+                op = Entrada.lerOpcao(msg, 6, input);
+                switch (op) {
                     case 1:
                         Entrada.cadArea(s, input);
                         break;
@@ -174,11 +173,12 @@ public class Entrada {
                         Entrada.cadProva(s, input);
                         break;
                 }
-                return true;
+                continua = false;
             } catch (EnadeException e) {
                 Entrada.imprimirErro(e);
             }
         }
+        return op != 0;
     }
 
     /**
@@ -191,7 +191,8 @@ public class Entrada {
                 "3) Listar Alunos Irregulares\n" +
                 "0) Voltar\n";
 
-        while (true) {
+        boolean continua = true;
+        while (continua) {
             try {
                 switch (Entrada.lerOpcao(msg, 3, input)) {
                     case 1:
@@ -204,7 +205,7 @@ public class Entrada {
                         Entrada.listAlunosIrreg(s);
                         break;
                 }
-                return;
+                continua = false;
             } catch (EnadeException e) {
                 Entrada.imprimirErro(e);
             }
@@ -234,10 +235,6 @@ public class Entrada {
             Entrada.imprimirErro(e);
             System.out.println("A operação foi realizada, mas ainda não está gravada no arquivo.");
         }
-    }
-
-    public static void avisarFimDaEntrada() {
-        System.out.println("\nFim da entrada. Encerrando o programa.");
     }
 
     private static void imprimirErro(EnadeException e) {
@@ -341,7 +338,7 @@ public class Entrada {
         System.out.println("Conceitos dos cursos da área " + Entrada.formatar(area) + ":");
         for(Curso c : cursos){
             // Locale.US para que a média sempre saia com ponto
-            System.out.printf(Locale.US, "%s - Média: %.2f - Conceito: %d%n",
+            System.out.printf(Locale.US, "%s - Média: %.2f - Conceito: %d\n",
                     Entrada.formatar(c), c.calcularMedia(), c.calcularConceito());
         }
     }
@@ -372,11 +369,17 @@ public class Entrada {
 
     /** Formato "Nome (CÓDIGO)" usado nas telas do enunciado. */
     private static String formatar(Curso c) {
-        return c == null ? "-" : c.getNome() + " (" + c.getCodigo() + ")";
+        if (c == null) {
+            return "-";
+        }
+        return c.getNome() + " (" + c.getCodigo() + ")";
     }
 
     private static String formatar(Area a) {
-        return a == null ? "-" : a.getNome() + " (" + a.getCodigo() + ")";
+        if (a == null) {
+            return "-";
+        }
+        return a.getNome() + " (" + a.getCodigo() + ")";
     }
 
 }

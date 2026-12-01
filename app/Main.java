@@ -1,7 +1,6 @@
 package app;
 
 import dao.SistemaDAO;
-import exception.FimDaEntradaException;
 import model.Sistema;
 
 import java.util.Scanner;
@@ -15,23 +14,19 @@ public class Main {
         boolean carregou = s != null;
         if (!carregou) s = new Sistema();
 
-        try {
-            int op = Entrada.menu(input);
+        int op = Entrada.menu(input);
 
-            while (op != 0) {
-                switch(op) {
-                    case 1:
-                        boolean alterou = Entrada.menu_cadastro(s, input);
-                        if (alterou && carregou) Entrada.salvar(dao, s);
-                        break;
-                    case 2:
-                        Entrada.menu_relatorios(s, input);
-                        break;
-                }
-                op = Entrada.menu(input);
+        while (op != 0) {
+            switch(op) {
+                case 1:
+                    boolean alterou = Entrada.menu_cadastro(s, input);
+                    if (alterou && carregou) Entrada.salvar(dao, s);
+                    break;
+                case 2:
+                    Entrada.menu_relatorios(s, input);
+                    break;
             }
-        } catch (FimDaEntradaException e) {
-            Entrada.avisarFimDaEntrada();
+            op = Entrada.menu(input);
         }
 
         Entrada.fecharEntrada(input);
