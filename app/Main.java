@@ -1,5 +1,6 @@
 package app;
 
+import dao.SistemaDAO;
 import model.Sistema;
 
 import java.util.Scanner;
@@ -7,14 +8,19 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Scanner input = Entrada.abrirEntrada();
-        Sistema s = new Sistema();
+        SistemaDAO dao = new SistemaDAO();
+
+        Sistema s = Entrada.carregar(dao);
+        boolean carregou = s != null;
+        if (!carregou) s = new Sistema();
 
         int op = Entrada.menu(input);
 
         while (op != 0) {
             switch(op) {
                 case 1:
-                    Entrada.menu_cadastro(s, input);
+                    boolean alterou = Entrada.menu_cadastro(s, input);
+                    if (alterou && carregou) Entrada.salvar(dao, s);
                     break;
                 case 2:
                     Entrada.menu_relatorios(s, input);
