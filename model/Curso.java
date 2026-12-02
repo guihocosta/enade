@@ -7,12 +7,22 @@ import java.util.List;
 
 public class Curso implements Comparable<Curso> {
     private String nome, codigo;
-    private ArrayList<Aluno> alunos;
+    private List<Aluno> alunos;
 
     public Curso(String nome, String codigo) throws DadoInvalidoException {
+        validarTexto(nome, "O nome do curso");
+        validarTexto(codigo, "O código do curso");
         this.nome = nome;
         this.codigo = codigo;
         this.alunos = new ArrayList<>();
+    }
+
+    // Texto vazio ou com ";" não pode ser aceito, pois o ";" separa os campos no arquivo de dados.
+    private static void validarTexto(String texto, String campo) throws DadoInvalidoException {
+        if (texto.isEmpty())
+            throw new DadoInvalidoException(campo + " não pode ficar vazio.");
+        if (texto.split(";", -1).length > 1)
+            throw new DadoInvalidoException(campo + " não pode conter \";\".");
     }
 
     public void adicionarAluno(Aluno a){
@@ -43,7 +53,7 @@ public class Curso implements Comparable<Curso> {
     }
 
     public List<Ingressante> ingressantes(){
-        ArrayList<Ingressante> ingressantes = new ArrayList<>();
+        List<Ingressante> ingressantes = new ArrayList<>();
         for (Aluno a : alunos){
             if (a instanceof Ingressante i){
                 ingressantes.add(i);
@@ -53,7 +63,7 @@ public class Curso implements Comparable<Curso> {
     }
 
     public List<Ingressante> ingressantes(int semestre){
-        ArrayList<Ingressante> ingressantes = new ArrayList<>();
+        List<Ingressante> ingressantes = new ArrayList<>();
         for (Aluno a : alunos){
             if (a instanceof Ingressante i && i.getSemIngresso() == semestre){
                 ingressantes.add(i);
@@ -74,13 +84,13 @@ public class Curso implements Comparable<Curso> {
         return alunos;
     }
 
-    // TODO (Guilherme): nome e, no empate, código
-    @Override
+    // Ordem natural: nome do curso e, no empate, código.
     public int compareTo(Curso outro) {
-        return 0;
+        int porNome = this.nome.compareTo(outro.nome);
+        if (porNome != 0) return porNome;
+        return this.codigo.compareTo(outro.codigo);
     }
 
-    @Override
     public String toString() {
         return this.nome + " - " + this.codigo;
     }
