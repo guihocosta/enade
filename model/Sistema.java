@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Sistema {
-    // Chave: código ou matrícula. LinkedHashMap mantém a ordem de cadastro nas telas.
+    // LinkedHashMap mantém a ordem de cadastro
     private Map<String, Area> areas;
     private Map<String, Curso> cursos;
     private Map<String, Aluno> alunos;
@@ -22,30 +22,39 @@ public class Sistema {
         this.alunos = new LinkedHashMap<>();
     }
 
+    // Cadastro repetido com os mesmos dados é ignorado (entrada.txt executado de novo)
     public void cadastrarArea(Area area) throws JaCadastradoException {
-        if (areas.containsKey(area.getCodigo()))
+        Area existente = areas.get(area.getCodigo());
+        if (existente != null) {
+            if (existente.getNome().equals(area.getNome())) return;
             throw new JaCadastradoException("Já existe uma área com o código " + area.getCodigo() + ".");
+        }
 
         areas.put(area.getCodigo(), area);
     }
 
     public void cadastrarCurso(Curso c, Area a) throws JaCadastradoException {
-        if (cursos.containsKey(c.getCodigo()))
+        Curso existente = cursos.get(c.getCodigo());
+        if (existente != null) {
+            if (existente.getNome().equals(c.getNome()) && getAreaDoCurso(existente) == a) return;
             throw new JaCadastradoException("Já existe um curso com o código " + c.getCodigo() + ".");
+        }
 
         cursos.put(c.getCodigo(), c);
         a.adicionarCurso(c);
     }
 
     public void cadastrarAluno(Aluno a, Curso c) throws JaCadastradoException {
-        if (alunos.containsKey(a.getMatricula()))
+        Aluno existente = alunos.get(a.getMatricula());
+        if (existente != null) {
+            if (existente.mesmosDados(a) && getCursoDoAluno(existente) == c) return;
             throw new JaCadastradoException("Já existe um aluno com a matrícula " + a.getMatricula() + ".");
+        }
 
         alunos.put(a.getMatricula(), a);
         c.adicionarAluno(a);
     }
 
-    /** Cursos com o conceito informado, em ordem alfabética (lista vazia se nenhum). */
     public List<Curso> listarResultados(int conceito) throws DadoInvalidoException {
         if (conceito < 1 || conceito > 5)
             throw new DadoInvalidoException("O conceito deve estar entre 1 e 5.");
@@ -60,7 +69,6 @@ public class Sistema {
         return cursosConceito;
     }
 
-    /** Cursos da área de nome informado, por desempenho (lista vazia se área não existe ou sem cursos). */
     public List<Curso> listarResultados(String nomeArea){
         List<Curso> cursosArea = new ArrayList<>();
 
@@ -75,7 +83,6 @@ public class Sistema {
         return cursosArea;
     }
 
-    /** Alunos irregulares, em ordem alfabética. */
     public List<Aluno> listarAlunosIrregulares(){
         List<Aluno> alunosIrregulares = new ArrayList<>();
         for (Aluno a : alunos.values()){

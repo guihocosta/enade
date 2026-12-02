@@ -19,62 +19,63 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 
-/*
- * Leitura e escrita do arquivo de dados. Cada linha começa pelo tipo do registro:
- *   AREA;codigo;nome
- *   CURSO;codigo;nome;codigoArea
- *   INGRESSANTE;matricula;nome;questionario;semestre;codigoCurso
- *   CONCLUINTE;matricula;nome;questionario;presente;notaFG;notaCE;codigoCurso
- * Áreas são gravadas antes dos cursos, e cursos antes dos alunos, porque na leitura
- * cada linha precisa encontrar já cadastrado o objeto a que se refere.
- */
+// Formato do arquivo:
+//   AREA;codigo;nome
+//   CURSO;codigo;nome;codigoArea
+//   INGRESSANTE;matricula;nome;questionario;semestre;codigoCurso
+//   CONCLUINTE;matricula;nome;questionario;presente;notaFG;notaCE;codigoCurso
 public class SistemaDAO {
-    private static final String ARQUIVO = "dados.txt";
+    private String arquivo;
 
-    // Reconstrói o sistema a partir do arquivo. Na primeira execução, devolve um sistema vazio.
+    public SistemaDAO() {
+        this.arquivo = "dados.txt";
+    }
+
     public Sistema carregar() throws PersistenciaException {
         Sistema sistema = new Sistema();
         int numeroLinha = 0;
 
-        try (BufferedReader arq = new BufferedReader(new FileReader(ARQUIVO))) {
-            String linha;
-            while ((linha = arq.readLine()) != null) {
+        try {
+            BufferedReader arq = new BufferedReader(new FileReader(arquivo));
+            String linha = arq.readLine();
+            while (linha != null) {
                 numeroLinha++;
                 if (!linha.isEmpty())
                     lerLinha(sistema, linha.split(";", -1));
+                linha = arq.readLine();
             }
+            arq.close();
         } catch (FileNotFoundException e) {
-            // Primeira execução: o arquivo ainda não existe.
+            // primeira execução
             return sistema;
         } catch (IllegalArgumentException e) {
-            throw new PersistenciaException("Linha " + numeroLinha + " do arquivo " + ARQUIVO + ": " + e.getMessage());
+            throw new PersistenciaException("Linha " + numeroLinha + " do arquivo " + arquivo + ": " + e.getMessage());
         } catch (EnadeException e) {
-            throw new PersistenciaException("Linha " + numeroLinha + " do arquivo " + ARQUIVO + ": " + e.getMessage());
+            throw new PersistenciaException("Linha " + numeroLinha + " do arquivo " + arquivo + ": " + e.getMessage());
         } catch (IOException e) {
-            throw new PersistenciaException("Não foi possível ler o arquivo " + ARQUIVO + ".");
+            throw new PersistenciaException("Não foi possível ler o arquivo " + arquivo + ".");
         }
 
         return sistema;
     }
 
-    // Grava o sistema inteiro, substituindo o conteúdo anterior do arquivo.
+    // Áreas antes dos cursos e cursos antes dos alunos, para a leitura achar cada referência
     public void salvar(Sistema sistema) throws PersistenciaException {
-        try (BufferedWriter arq = new BufferedWriter(new FileWriter(ARQUIVO))) {
+        try {
+            BufferedWriter arq = new BufferedWriter(new FileWriter(arquivo));
             for (Area a : sistema.getAreas()) {
-                arq.write("AREA;" + a.getCodigo() + ";" + a.getNome());
-                arq.newLine();
+                arq.write("AREA;" + a.getCodigo() + ";" + a.getNome() + "\n");
             }
             for (Curso c : sistema.getCursos()) {
                 arq.write("CURSO;" + c.getCodigo() + ";" + c.getNome() + ";"
-                        + sistema.getAreaDoCurso(c).getCodigo());
-                arq.newLine();
+                        + sistema.getAreaDoCurso(c).getCodigo() + "\n");
             }
             for (Aluno a : sistema.getAlunos()) {
-                arq.write(linhaDoAluno(a, sistema.getCursoDoAluno(a)));
-                arq.newLine();
+                arq.write(linhaDoAluno(a, sistema.getCursoDoAluno(a)) + "\n");
             }
+            arq.close();
         } catch (IOException e) {
-            throw new PersistenciaException("Não foi possível gravar o arquivo " + ARQUIVO + ".");
+            throw new PersistenciaException("Não foi possível gravar o arquivo " + arquivo + ".");
         }
     }
 

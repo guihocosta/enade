@@ -11,19 +11,11 @@ public class Area {
     private List<Curso> cursos;
 
     public Area(String nome, String codigo) throws DadoInvalidoException {
-        validarTexto(nome, "O nome da área");
-        validarTexto(codigo, "O código da área");
+        Validacao.validarTexto(nome, "O nome da área");
+        Validacao.validarTexto(codigo, "O código da área");
         this.nome = nome;
         this.codigo = codigo;
         this.cursos = new ArrayList<>();
-    }
-
-    // Texto vazio ou com ";" não pode ser aceito, pois o ";" separa os campos no arquivo de dados.
-    private static void validarTexto(String texto, String campo) throws DadoInvalidoException {
-        if (texto.isEmpty())
-            throw new DadoInvalidoException(campo + " não pode ficar vazio.");
-        if (texto.split(";", -1).length > 1)
-            throw new DadoInvalidoException(campo + " não pode conter \";\".");
     }
 
     public String toString() {

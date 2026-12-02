@@ -10,7 +10,6 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.List;
 import java.util.Locale;
-import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -58,16 +57,7 @@ public class Entrada {
     public static String lerLinha(String msg, Scanner input) {
         // Imprime uma mensagem ao usuário, lê uma e retorna esta linha
         System.out.print(msg);
-        String linha = "";
-        try {
-            linha = input.nextLine();
-        } catch (NoSuchElementException e) {
-            // A entrada acabou (fim do arquivo ou Ctrl+Z/Ctrl+D) sem a opção 0.
-            // Os dados já foram gravados após cada alteração, então basta encerrar.
-            System.out.println("\nFim da entrada. Encerrando o programa.");
-            Entrada.fecharEntrada(input);
-            System.exit(0);
-        }
+        String linha = input.nextLine();
         return linha;
     }
 
@@ -76,7 +66,6 @@ public class Entrada {
      * @param msg: Mensagem que será exibida ao usuário
      * @param input: Um objeto da classe Scanner de onde a entrada está sendo lida
      * @return O número digitado pelo usuário convertido para int
-     * @throws DadoInvalidoException Se a linha não for um número inteiro
      */
     public static int lerInteiro(String msg, Scanner input) throws DadoInvalidoException {
         // Imprime uma mensagem ao usuário, lê uma linha contendo um inteiro e retorna este inteiro
@@ -93,7 +82,6 @@ public class Entrada {
      * @param msg: Mensagem que será exibida ao usuário
      * @param input: Um objeto da classe Scanner de onde a entrada está sendo lida
      * @return O número digitado pelo usuário convertido para double
-     * @throws DadoInvalidoException Se a linha não for um número
      */
     private static double lerDouble(String msg, Scanner input) throws DadoInvalidoException {
         // Imprime uma mensagem ao usuário, lê uma linha contendo um double e retorna este double
@@ -105,14 +93,6 @@ public class Entrada {
         }
     }
 
-    /**
-     * Imprime um menu e lê a opção escolhida pelo usuário
-     * @param msg: Texto do menu
-     * @param ultima: Maior opção existente no menu
-     * @param input: Um objeto da classe Scanner de onde a entrada está sendo lida
-     * @return Inteiro entre 0 e a última opção
-     * @throws DadoInvalidoException Se a opção não existir no menu
-     */
     private static int lerOpcao(String msg, int ultima, Scanner input) throws DadoInvalidoException {
         int op = Entrada.lerInteiro(msg, input);
         if (op < 0 || op > ultima) throw new DadoInvalidoException("Opção inválida.");
@@ -143,10 +123,7 @@ public class Entrada {
         return op;
     }
 
-    /**
-     * Executa uma operação do menu de cadastro. Em caso de erro, informa o problema e volta a este menu.
-     * @return true se os dados do sistema foram alterados, false se o usuário escolheu voltar
-     */
+    // Retorna true se algum cadastro foi feito
     public static boolean menu_cadastro(Sistema s, Scanner input) {
         String msg = "*********************\n" +
                 "Escolha uma opção:\n" +
@@ -191,9 +168,6 @@ public class Entrada {
         return op != 0;
     }
 
-    /**
-     * Executa uma operação do menu de relatórios. Em caso de erro, informa o problema e volta a este menu.
-     */
     public static void menu_relatorios(Sistema s, Scanner input) {
         String msg = "*********************\n" +
                 "1) Listar Resultados por Conceito\n" +
@@ -222,10 +196,7 @@ public class Entrada {
         }
     }
 
-    /**
-     * Carrega os dados da execução anterior.
-     * @return O sistema carregado, ou null se os dados não puderam ser lidos
-     */
+    // Retorna null se o arquivo não pôde ser lido
     public static Sistema carregar(SistemaDAO dao) {
         try {
             return dao.carregar();
@@ -237,7 +208,6 @@ public class Entrada {
         }
     }
 
-    /** Grava os dados. Se não for possível, avisa o usuário e o programa continua. */
     public static void salvar(SistemaDAO dao, Sistema s) {
         try {
             dao.salvar(s);
@@ -347,7 +317,6 @@ public class Entrada {
         Area area = s.getAreaDoCurso(cursos.get(0));
         System.out.println("Conceitos dos cursos da área " + Entrada.formatar(area) + ":");
         for(Curso c : cursos){
-            // Locale.US para que a média sempre saia com ponto
             System.out.printf(Locale.US, "%s - Média: %.2f - Conceito: %d\n",
                     Entrada.formatar(c), c.calcularMedia(), c.calcularConceito());
         }
@@ -356,7 +325,7 @@ public class Entrada {
     private static void listAlunosIrreg(Sistema s) {
         System.out.println("Alunos irregulares com o ENADE:");
         for(Aluno a : s.listarAlunosIrregulares()){
-            System.out.println(a + " - Curso: " + Entrada.formatar(s.getCursoDoAluno(a)));
+            System.out.println(a + " - CURSO: " + Entrada.formatar(s.getCursoDoAluno(a)));
         }
     }
 
@@ -377,7 +346,6 @@ public class Entrada {
         }
     }
 
-    /** Formato "Nome (CÓDIGO)" usado nas telas do enunciado. */
     private static String formatar(Curso c) {
         if (c == null) {
             return "-";
