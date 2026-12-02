@@ -10,6 +10,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.util.List;
 import java.util.Locale;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -57,7 +58,16 @@ public class Entrada {
     public static String lerLinha(String msg, Scanner input) {
         // Imprime uma mensagem ao usuário, lê uma e retorna esta linha
         System.out.print(msg);
-        String linha = input.nextLine();
+        String linha = "";
+        try {
+            linha = input.nextLine();
+        } catch (NoSuchElementException e) {
+            // A entrada acabou (fim do arquivo ou Ctrl+Z/Ctrl+D) sem a opção 0.
+            // Os dados já foram gravados após cada alteração, então basta encerrar.
+            System.out.println("\nFim da entrada. Encerrando o programa.");
+            Entrada.fecharEntrada(input);
+            System.exit(0);
+        }
         return linha;
     }
 
