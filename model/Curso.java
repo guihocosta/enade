@@ -10,11 +10,19 @@ public class Curso implements Comparable<Curso> {
     private List<Aluno> alunos;
 
     public Curso(String nome, String codigo) throws DadoInvalidoException {
-        if (nome.trim().isEmpty()) throw new DadoInvalidoException("O nome do curso não pode ficar vazio.");
-        if (codigo.trim().isEmpty()) throw new DadoInvalidoException("O código do curso não pode ficar vazio.");
+        validarTexto(nome, "O nome do curso");
+        validarTexto(codigo, "O código do curso");
         this.nome = nome;
         this.codigo = codigo;
         this.alunos = new ArrayList<>();
+    }
+
+    // Texto vazio ou com ";" não pode ser aceito, pois o ";" separa os campos no arquivo de dados.
+    private static void validarTexto(String texto, String campo) throws DadoInvalidoException {
+        if (texto.isEmpty())
+            throw new DadoInvalidoException(campo + " não pode ficar vazio.");
+        if (texto.split(";", -1).length > 1)
+            throw new DadoInvalidoException(campo + " não pode conter \";\".");
     }
 
     public void adicionarAluno(Aluno a){
@@ -76,15 +84,13 @@ public class Curso implements Comparable<Curso> {
         return alunos;
     }
 
-    /** Ordem natural: nome do curso e, no empate, código. */
-    @Override
+    // Ordem natural: nome do curso e, no empate, código.
     public int compareTo(Curso outro) {
         int porNome = this.nome.compareTo(outro.nome);
         if (porNome != 0) return porNome;
         return this.codigo.compareTo(outro.codigo);
     }
 
-    @Override
     public String toString() {
         return this.nome + " - " + this.codigo;
     }

@@ -7,24 +7,30 @@ public abstract class Aluno implements Comparable<Aluno> {
     private boolean questionarioRespondido;
 
     public Aluno(String nome, String matricula) throws DadoInvalidoException {
-        if (nome.trim().isEmpty()) throw new DadoInvalidoException("O nome do aluno não pode ficar vazio.");
-        if (matricula.trim().isEmpty()) throw new DadoInvalidoException("A matrícula não pode ficar vazia.");
+        validarTexto(nome, "O nome do aluno");
+        validarTexto(matricula, "A matrícula");
         this.nome = nome;
         this.matricula = matricula;
     }
 
-    /** Tipo do aluno, usado na listagem e no arquivo de dados. */
+    // Texto vazio ou com ";" não pode ser aceito, pois o ";" separa os campos no arquivo de dados.
+    private static void validarTexto(String texto, String campo) throws DadoInvalidoException {
+        if (texto.isEmpty())
+            throw new DadoInvalidoException(campo + " não pode ficar vazio.");
+        if (texto.split(";", -1).length > 1)
+            throw new DadoInvalidoException(campo + " não pode conter \";\".");
+    }
+
+    // Tipo do aluno, usado na listagem e no arquivo de dados.
     public abstract String getTipo();
 
-    /** Ordem natural: nome do aluno e, no empate, matrícula. */
-    @Override
+    // Ordem natural: nome do aluno e, no empate, matrícula.
     public int compareTo(Aluno outro) {
         int porNome = this.nome.compareTo(outro.nome);
         if (porNome != 0) return porNome;
         return this.matricula.compareTo(outro.matricula);
     }
 
-    @Override
     public String toString() {
         return this.nome + " (" + this.matricula + ") - " + getTipo();
     }

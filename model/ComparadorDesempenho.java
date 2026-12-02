@@ -2,10 +2,9 @@ package model;
 
 import java.util.Comparator;
 
-/** Ordem do ranking de cursos de uma área. */
+// Ordem do ranking de cursos de uma área.
 public class ComparadorDesempenho implements Comparator<Curso> {
-    /** Maior média primeiro; no empate, a ordem natural do curso (nome e código). */
-    @Override
+    // Maior média primeiro; no empate, a ordem natural do curso (nome e código).
     public int compare(Curso c1, Curso c2) {
         double media1 = c1.calcularMedia();
         double media2 = c2.calcularMedia();

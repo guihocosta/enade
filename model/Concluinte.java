@@ -11,7 +11,6 @@ public class Concluinte extends Aluno{
         this.presente = false;
     }
 
-    @Override
     public String getTipo() {
         return "CONCLUINTE";
     }
@@ -25,7 +24,7 @@ public class Concluinte extends Aluno{
     }
 
     private static void validarNota(double nota, String parte) throws DadoInvalidoException {
-        if (Double.isNaN(nota) || nota < 0 || nota > 10)
+        if (nota < 0 || nota > 10)
             throw new DadoInvalidoException("A nota de " + parte + " deve estar entre 0 e 10.");
     }
 
@@ -33,7 +32,6 @@ public class Concluinte extends Aluno{
         return (this.notaFormacaoGeral * 3 + this.notaComponenteEspecifico * 7) / 10;
     }
 
-    @Override
     public boolean regular(){
         return super.regular() && this.presente;
     }

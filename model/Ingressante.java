@@ -12,7 +12,6 @@ public class Ingressante extends Aluno {
         this.semIngresso = semIngresso;
     }
 
-    @Override
     public String getTipo() {
         return "INGRESSANTE";
     }
