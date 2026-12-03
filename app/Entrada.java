@@ -1,5 +1,6 @@
 package app;
 
+import dao.SistemaDAO;
 import exception.CadastroIdenticoException;
 import exception.DadoInvalidoException;
 import exception.EnadeException;
@@ -208,22 +209,21 @@ public class Entrada {
         }
     }
 
-    // Retorna false se o arquivo não pôde ser lido
-    public static boolean carregar(Sistema s) {
+    // Retorna null se o arquivo não pôde ser lido
+    public static Sistema carregar(SistemaDAO dao) {
         try {
-            s.carregarDados();
-            return true;
+            return dao.carregar();
         } catch (PersistenciaException e) {
             Entrada.imprimirErro(e);
             System.out.println("O programa vai iniciar sem dados. Para não sobrescrever o arquivo, " +
                     "nada será gravado nesta execução.");
-            return false;
+            return null;
         }
     }
 
-    public static void salvar(Sistema s) {
+    public static void salvar(SistemaDAO dao, Sistema s) {
         try {
-            s.salvarDados();
+            dao.salvar(s);
         } catch (PersistenciaException e) {
             Entrada.imprimirErro(e);
             System.out.println("A operação foi realizada, mas ainda não está gravada no arquivo.");
