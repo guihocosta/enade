@@ -83,6 +83,6 @@ public class Curso implements Comparable<Curso> {
     }
 
     public String toString() {
-        return this.nome + " - " + this.codigo;
+        return this.nome + " (" + this.codigo + ")";
     }
 }

@@ -234,7 +234,7 @@ public class Entrada {
         System.out.println("Erro: " + e.getMessage());
     }
 
-    public static void cadArea(Sistema s, Scanner input) throws EnadeException {
+    private static void cadArea(Sistema s, Scanner input) throws EnadeException {
         String nome = Entrada.lerLinha("Digite o nome da área: ", input);
         String codigo = Entrada.lerLinha("Digite o código da área: ", input);
 
@@ -245,11 +245,12 @@ public class Entrada {
     private static void cadCurso(Sistema s, Scanner input) throws EnadeException {
         String nome = Entrada.lerLinha("Digite o nome do curso: ", input);
         String codigoC = Entrada.lerLinha("Digite o código do curso: ", input);
+        Curso curso = new Curso(nome, codigoC);
         Entrada.imprimirAreas(s);
 
         String codigoA = Entrada.lerLinha("Digite o código da área do curso: ", input);
         Area area = s.buscarArea(codigoA);
-        s.cadastrarCurso(new Curso(nome,codigoC), area);
+        s.cadastrarCurso(curso, area);
         System.out.println("Curso cadastrado com sucesso!");
     }
 
@@ -257,18 +258,20 @@ public class Entrada {
         String nome = Entrada.lerLinha("Digite o nome do ingressante: ", input);
         String matricula = Entrada.lerLinha("Digite a matrícula do ingressante: ", input);
         int semestre = Entrada.lerInteiro("Digite o semestre de ingresso: ", input);
+        Ingressante ingressante = new Ingressante(nome, matricula, semestre);
 
         Curso curso = Entrada.escolherCurso(s, input);
-        s.cadastrarAluno(new Ingressante(nome, matricula, semestre), curso);
+        s.cadastrarAluno(ingressante, curso);
         System.out.println("Aluno ingressante cadastrado com sucesso!");
     }
 
     private static void cadConcluinte(Sistema s, Scanner input) throws EnadeException {
         String nome = Entrada.lerLinha("Digite o nome do concluinte: ", input);
         String matricula = Entrada.lerLinha("Digite a matrícula do concluinte: ", input);
+        Concluinte concluinte = new Concluinte(nome, matricula);
 
         Curso curso = Entrada.escolherCurso(s, input);
-        s.cadastrarAluno(new Concluinte(nome, matricula), curso);
+        s.cadastrarAluno(concluinte, curso);
         System.out.println("Aluno concluinte cadastrado com sucesso!");
     }
 
@@ -312,7 +315,7 @@ public class Entrada {
 
         for(Curso c : cursos){
             Area a = s.getAreaDoCurso(c);
-            System.out.println(Entrada.formatar(c) + " - Área: " + Entrada.formatar(a));
+            System.out.println(c + " - Área: " + a);
         }
     }
 
@@ -328,24 +331,24 @@ public class Entrada {
         }
 
         Area area = s.getAreaDoCurso(cursos.get(0));
-        System.out.println("Conceitos dos cursos da área " + Entrada.formatar(area) + ":");
+        System.out.println("Conceitos dos cursos da área " + area + ":");
         for(Curso c : cursos){
             System.out.printf(Locale.US, "%s - Média: %.2f - Conceito: %d\n",
-                    Entrada.formatar(c), c.calcularMedia(), c.calcularConceito());
+                    c, c.calcularMedia(), c.calcularConceito());
         }
     }
 
     private static void listAlunosIrreg(Sistema s) {
         System.out.println("Alunos irregulares com o ENADE:");
         for(Aluno a : s.listarAlunosIrregulares()){
-            System.out.println(a + " - Curso: " + Entrada.formatar(s.getCursoDoAluno(a)));
+            System.out.println(a + " - Curso: " + s.getCursoDoAluno(a));
         }
     }
 
     private static Curso escolherCurso(Sistema s, Scanner input) throws EnadeException {
         System.out.println("Cursos cadastrados:");
         for(Curso c : s.getCursos()){
-            System.out.println(Entrada.formatar(c));
+            System.out.println(c);
         }
 
         String codigo = Entrada.lerLinha("Digite o código do curso do aluno: ", input);
@@ -355,22 +358,8 @@ public class Entrada {
     private static void imprimirAreas(Sistema s) {
         System.out.println("Áreas cadastradas:");
         for(Area a : s.getAreas()){
-            System.out.println(Entrada.formatar(a));
+            System.out.println(a);
         }
-    }
-
-    private static String formatar(Curso c) {
-        if (c == null) {
-            return "-";
-        }
-        return c.getNome() + " (" + c.getCodigo() + ")";
-    }
-
-    private static String formatar(Area a) {
-        if (a == null) {
-            return "-";
-        }
-        return a.getNome() + " (" + a.getCodigo() + ")";
     }
 
 }

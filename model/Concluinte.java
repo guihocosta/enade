@@ -24,7 +24,7 @@ public class Concluinte extends Aluno{
     }
 
     private static void validarNota(double nota, String parte) throws DadoInvalidoException {
-        if (nota < 0 || nota > 10)
+        if (!(nota >= 0 && nota <= 10)) // também recusa NaN
             throw new DadoInvalidoException("A nota de " + parte + " deve estar entre 0 e 10.");
     }
 
