@@ -61,7 +61,7 @@ public class Entrada {
         System.out.print(msg);
         String linha = "";
         try {
-            linha = input.nextLine();
+            linha = input.nextLine().trim();
         } catch (NoSuchElementException e) {
             System.out.println("\nFim da entrada.");
             Entrada.fecharEntrada(input);
@@ -132,7 +132,7 @@ public class Entrada {
         return op;
     }
 
-    // Retorna true se algum cadastro foi feito
+    // Retorna false se o usuário voltou sem concluir nenhuma operação
     public static boolean menu_cadastro(Sistema s, Scanner input) {
         String msg = "*********************\n" +
                 "Escolha uma opção:\n" +
@@ -171,7 +171,6 @@ public class Entrada {
                 }
                 continua = false;
             } catch (CadastroIdenticoException e) {
-                // Nada a cadastrar: segue como um cadastro feito, para o entrada.txt continuar em sincronia
                 System.out.println(e.getMessage());
                 continua = false;
             } catch (EnadeException e) {

@@ -30,7 +30,6 @@ public class SistemaDAO {
         Sistema sistema = new Sistema();
         int numeroLinha = 0;
 
-        // try-with-resources fecha o arquivo mesmo se ocorrer uma exceção
         try (BufferedReader arq = new BufferedReader(new FileReader(arquivo))) {
             String linha;
             while ((linha = arq.readLine()) != null) {

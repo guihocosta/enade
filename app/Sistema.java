@@ -148,7 +148,6 @@ public class Sistema {
         return concluintesSem;
     }
 
-    /** Retorna null se não encontrar. */
     public Area getAreaDoCurso(Curso c){
         for (Area a : areas.values()){
             if (a.getCursos().contains(c))
@@ -157,7 +156,6 @@ public class Sistema {
         return null;
     }
 
-    /** Retorna null se não encontrar. */
     public Curso getCursoDoAluno(Aluno a){
         for (Curso c : cursos.values()){
             if (c.getAlunos().contains(a))
