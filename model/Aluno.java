@@ -1,5 +1,6 @@
 package model;
 
+import exception.CadastroIdenticoException;
 import exception.DadoInvalidoException;
 
 public abstract class Aluno implements Comparable<Aluno> {
@@ -15,15 +16,14 @@ public abstract class Aluno implements Comparable<Aluno> {
 
     public abstract String getTipo();
 
-    // Compara só os dados informados no cadastro (questionário e notas são cadastrados depois)
-    public boolean mesmoCadastro(Aluno outro) {
-        return this.nome.equals(outro.getNome()) && this.getTipo().equals(outro.getTipo());
+    public boolean mesmoCadastro(Aluno a2) {
+        return this.nome.equals(a2.getNome()) && this.getTipo().equals(a2.getTipo());
     }
 
-    public int compareTo(Aluno outro) {
-        int porNome = this.nome.compareTo(outro.nome);
+    public int compareTo(Aluno a2) {
+        int porNome = this.nome.compareTo(a2.nome);
         if (porNome != 0) return porNome;
-        return this.matricula.compareTo(outro.matricula);
+        return this.matricula.compareTo(a2.matricula);
     }
 
     public String toString() {
@@ -34,7 +34,9 @@ public abstract class Aluno implements Comparable<Aluno> {
         return this.questionarioRespondido;
     }
 
-    public void cadastrarResposta(){
+    public void cadastrarResposta() throws CadastroIdenticoException {
+        if (this.questionarioRespondido)
+            throw new CadastroIdenticoException("O aluno " + this.matricula + " já tinha respondido ao questionário.");
         this.questionarioRespondido = true;
     }
 

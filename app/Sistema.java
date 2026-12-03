@@ -1,9 +1,15 @@
-package model;
+package app;
 
-import exception.CadastroRepetidoException;
+import dao.AlunoDAO;
+import dao.AreaDAO;
+import dao.ArquivoDAO;
+import dao.CursoDAO;
+import exception.CadastroIdenticoException;
 import exception.DadoInvalidoException;
 import exception.JaCadastradoException;
 import exception.NaoEncontradoException;
+import exception.PersistenciaException;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,11 +29,27 @@ public class Sistema {
         this.alunos = new LinkedHashMap<>();
     }
 
+    // Áreas antes dos cursos e cursos antes dos alunos, para cada DAO achar as referências.
+    // Só troca os dados do sistema se tudo foi lido sem erro.
+    public void carregarDados() throws PersistenciaException {
+        Map<String, Area> novasAreas = new AreaDAO().carregar();
+        Map<String, Curso> novosCursos = new CursoDAO().carregar(novasAreas);
+        Map<String, Aluno> novosAlunos = new AlunoDAO().carregar(novosCursos);
+
+        this.areas = novasAreas;
+        this.cursos = novosCursos;
+        this.alunos = novosAlunos;
+    }
+
+    public void salvarDados() throws PersistenciaException {
+        ArquivoDAO.salvar(areas.values(), cursos.values(), alunos.values());
+    }
+
     public void cadastrarArea(Area area) throws JaCadastradoException {
         Area existente = areas.get(area.getCodigo());
         if (existente != null) {
             if (existente.getNome().equals(area.getNome()))
-                throw new CadastroRepetidoException("A área " + area.getCodigo() + " já estava cadastrada.");
+                throw new CadastroIdenticoException("A área " + area.getCodigo() + " já estava cadastrada.");
             throw new JaCadastradoException("Já existe uma área com o código " + area.getCodigo() + ".");
         }
 
@@ -38,7 +60,7 @@ public class Sistema {
         Curso existente = cursos.get(c.getCodigo());
         if (existente != null) {
             if (existente.getNome().equals(c.getNome()) && getAreaDoCurso(existente) == a)
-                throw new CadastroRepetidoException("O curso " + c.getCodigo() + " já estava cadastrado.");
+                throw new CadastroIdenticoException("O curso " + c.getCodigo() + " já estava cadastrado.");
             throw new JaCadastradoException("Já existe um curso com o código " + c.getCodigo() + ".");
         }
 
@@ -50,7 +72,7 @@ public class Sistema {
         Aluno existente = alunos.get(a.getMatricula());
         if (existente != null) {
             if (existente.mesmoCadastro(a) && getCursoDoAluno(existente) == c)
-                throw new CadastroRepetidoException("O aluno " + a.getMatricula() + " já estava cadastrado.");
+                throw new CadastroIdenticoException("O aluno " + a.getMatricula() + " já estava cadastrado.");
             throw new JaCadastradoException("Já existe um aluno com a matrícula " + a.getMatricula() + ".");
         }
 

@@ -1,7 +1,6 @@
 package app;
 
-import dao.SistemaDAO;
-import exception.CadastroRepetidoException;
+import exception.CadastroIdenticoException;
 import exception.DadoInvalidoException;
 import exception.EnadeException;
 import exception.PersistenciaException;
@@ -170,7 +169,7 @@ public class Entrada {
                         break;
                 }
                 continua = false;
-            } catch (CadastroRepetidoException e) {
+            } catch (CadastroIdenticoException e) {
                 // Nada a cadastrar: segue como um cadastro feito, para o entrada.txt continuar em sincronia
                 System.out.println(e.getMessage());
                 continua = false;
@@ -209,21 +208,22 @@ public class Entrada {
         }
     }
 
-    // Retorna null se o arquivo não pôde ser lido
-    public static Sistema carregar(SistemaDAO dao) {
+    // Retorna false se o arquivo não pôde ser lido
+    public static boolean carregar(Sistema s) {
         try {
-            return dao.carregar();
+            s.carregarDados();
+            return true;
         } catch (PersistenciaException e) {
             Entrada.imprimirErro(e);
             System.out.println("O programa vai iniciar sem dados. Para não sobrescrever o arquivo, " +
                     "nada será gravado nesta execução.");
-            return null;
+            return false;
         }
     }
 
-    public static void salvar(SistemaDAO dao, Sistema s) {
+    public static void salvar(Sistema s) {
         try {
-            dao.salvar(s);
+            s.salvarDados();
         } catch (PersistenciaException e) {
             Entrada.imprimirErro(e);
             System.out.println("A operação foi realizada, mas ainda não está gravada no arquivo.");
