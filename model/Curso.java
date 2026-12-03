@@ -76,10 +76,10 @@ public class Curso implements Comparable<Curso> {
         return alunos;
     }
 
-    public int compareTo(Curso outro) {
-        int porNome = this.nome.compareTo(outro.nome);
+    public int compareTo(Curso c2) {
+        int porNome = this.nome.compareTo(c2.nome);
         if (porNome != 0) return porNome;
-        return this.codigo.compareTo(outro.codigo);
+        return this.codigo.compareTo(c2.codigo);
     }
 
     public String toString() {
