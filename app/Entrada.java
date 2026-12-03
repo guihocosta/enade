@@ -1,6 +1,7 @@
 package app;
 
 import dao.SistemaDAO;
+import exception.CadastroRepetidoException;
 import exception.DadoInvalidoException;
 import exception.EnadeException;
 import exception.PersistenciaException;
@@ -168,6 +169,10 @@ public class Entrada {
                         Entrada.cadProva(s, input);
                         break;
                 }
+                continua = false;
+            } catch (CadastroRepetidoException e) {
+                // Nada a cadastrar: segue como um cadastro feito, para o entrada.txt continuar em sincronia
+                System.out.println(e.getMessage());
                 continua = false;
             } catch (EnadeException e) {
                 Entrada.imprimirErro(e);

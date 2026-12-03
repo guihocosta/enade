@@ -1,5 +1,6 @@
 package model;
 
+import exception.CadastroRepetidoException;
 import exception.DadoInvalidoException;
 import exception.JaCadastradoException;
 import exception.NaoEncontradoException;
@@ -23,23 +24,35 @@ public class Sistema {
     }
 
     public void cadastrarArea(Area area) throws JaCadastradoException {
-        if (areas.containsKey(area.getCodigo()))
+        Area existente = areas.get(area.getCodigo());
+        if (existente != null) {
+            if (existente.getNome().equals(area.getNome()))
+                throw new CadastroRepetidoException("A área " + area.getCodigo() + " já estava cadastrada.");
             throw new JaCadastradoException("Já existe uma área com o código " + area.getCodigo() + ".");
+        }
 
         areas.put(area.getCodigo(), area);
     }
 
     public void cadastrarCurso(Curso c, Area a) throws JaCadastradoException {
-        if (cursos.containsKey(c.getCodigo()))
+        Curso existente = cursos.get(c.getCodigo());
+        if (existente != null) {
+            if (existente.getNome().equals(c.getNome()) && getAreaDoCurso(existente) == a)
+                throw new CadastroRepetidoException("O curso " + c.getCodigo() + " já estava cadastrado.");
             throw new JaCadastradoException("Já existe um curso com o código " + c.getCodigo() + ".");
+        }
 
         cursos.put(c.getCodigo(), c);
         a.adicionarCurso(c);
     }
 
     public void cadastrarAluno(Aluno a, Curso c) throws JaCadastradoException {
-        if (alunos.containsKey(a.getMatricula()))
+        Aluno existente = alunos.get(a.getMatricula());
+        if (existente != null) {
+            if (existente.mesmoCadastro(a) && getCursoDoAluno(existente) == c)
+                throw new CadastroRepetidoException("O aluno " + a.getMatricula() + " já estava cadastrado.");
             throw new JaCadastradoException("Já existe um aluno com a matrícula " + a.getMatricula() + ".");
+        }
 
         alunos.put(a.getMatricula(), a);
         c.adicionarAluno(a);

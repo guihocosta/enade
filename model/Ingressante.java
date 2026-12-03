@@ -16,6 +16,11 @@ public class Ingressante extends Aluno {
         return "INGRESSANTE";
     }
 
+    public boolean mesmoCadastro(Aluno outro) {
+        return super.mesmoCadastro(outro)
+                && outro instanceof Ingressante i && this.semIngresso == i.getSemIngresso();
+    }
+
     public int getSemIngresso() {
         return semIngresso;
     }
