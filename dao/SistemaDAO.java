@@ -35,16 +35,14 @@ public class SistemaDAO {
         Sistema sistema = new Sistema();
         int numeroLinha = 0;
 
-        try {
-            BufferedReader arq = new BufferedReader(new FileReader(arquivo));
-            String linha = arq.readLine();
-            while (linha != null) {
+        // try-with-resources fecha o arquivo mesmo se ocorrer uma exceção
+        try (BufferedReader arq = new BufferedReader(new FileReader(arquivo))) {
+            String linha;
+            while ((linha = arq.readLine()) != null) {
                 numeroLinha++;
                 if (!linha.isEmpty())
                     lerLinha(sistema, linha.split(";", -1));
-                linha = arq.readLine();
             }
-            arq.close();
         } catch (FileNotFoundException e) {
             // primeira execução
             return sistema;
@@ -61,19 +59,20 @@ public class SistemaDAO {
 
     // Áreas antes dos cursos e cursos antes dos alunos, para a leitura achar cada referência
     public void salvar(Sistema sistema) throws PersistenciaException {
-        try {
-            BufferedWriter arq = new BufferedWriter(new FileWriter(arquivo));
+        try (BufferedWriter arq = new BufferedWriter(new FileWriter(arquivo))) {
             for (Area a : sistema.getAreas()) {
-                arq.write("AREA;" + a.getCodigo() + ";" + a.getNome() + "\n");
+                arq.write("AREA;" + a.getCodigo() + ";" + a.getNome());
+                arq.newLine();
             }
             for (Curso c : sistema.getCursos()) {
                 arq.write("CURSO;" + c.getCodigo() + ";" + c.getNome() + ";"
-                        + sistema.getAreaDoCurso(c).getCodigo() + "\n");
+                        + sistema.getAreaDoCurso(c).getCodigo());
+                arq.newLine();
             }
             for (Aluno a : sistema.getAlunos()) {
-                arq.write(linhaDoAluno(a, sistema.getCursoDoAluno(a)) + "\n");
+                arq.write(linhaDoAluno(a, sistema.getCursoDoAluno(a)));
+                arq.newLine();
             }
-            arq.close();
         } catch (IOException e) {
             throw new PersistenciaException("Não foi possível gravar o arquivo " + arquivo + ".");
         }

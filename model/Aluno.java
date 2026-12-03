@@ -15,10 +15,6 @@ public abstract class Aluno implements Comparable<Aluno> {
 
     public abstract String getTipo();
 
-    public boolean mesmosDados(Aluno outro) {
-        return this.nome.equals(outro.getNome()) && this.getTipo().equals(outro.getTipo());
-    }
-
     public int compareTo(Aluno outro) {
         int porNome = this.nome.compareTo(outro.nome);
         if (porNome != 0) return porNome;

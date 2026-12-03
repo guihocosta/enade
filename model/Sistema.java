@@ -22,34 +22,24 @@ public class Sistema {
         this.alunos = new LinkedHashMap<>();
     }
 
-    // Cadastro repetido com os mesmos dados é ignorado (entrada.txt executado de novo)
     public void cadastrarArea(Area area) throws JaCadastradoException {
-        Area existente = areas.get(area.getCodigo());
-        if (existente != null) {
-            if (existente.getNome().equals(area.getNome())) return;
+        if (areas.containsKey(area.getCodigo()))
             throw new JaCadastradoException("Já existe uma área com o código " + area.getCodigo() + ".");
-        }
 
         areas.put(area.getCodigo(), area);
     }
 
     public void cadastrarCurso(Curso c, Area a) throws JaCadastradoException {
-        Curso existente = cursos.get(c.getCodigo());
-        if (existente != null) {
-            if (existente.getNome().equals(c.getNome()) && getAreaDoCurso(existente) == a) return;
+        if (cursos.containsKey(c.getCodigo()))
             throw new JaCadastradoException("Já existe um curso com o código " + c.getCodigo() + ".");
-        }
 
         cursos.put(c.getCodigo(), c);
         a.adicionarCurso(c);
     }
 
     public void cadastrarAluno(Aluno a, Curso c) throws JaCadastradoException {
-        Aluno existente = alunos.get(a.getMatricula());
-        if (existente != null) {
-            if (existente.mesmosDados(a) && getCursoDoAluno(existente) == c) return;
+        if (alunos.containsKey(a.getMatricula()))
             throw new JaCadastradoException("Já existe um aluno com a matrícula " + a.getMatricula() + ".");
-        }
 
         alunos.put(a.getMatricula(), a);
         c.adicionarAluno(a);

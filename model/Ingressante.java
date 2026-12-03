@@ -16,12 +16,6 @@ public class Ingressante extends Aluno {
         return "INGRESSANTE";
     }
 
-    public boolean mesmosDados(Aluno outro) {
-        if (!super.mesmosDados(outro)) return false;
-        Ingressante i = (Ingressante) outro;
-        return this.semIngresso == i.getSemIngresso();
-    }
-
     public int getSemIngresso() {
         return semIngresso;
     }
