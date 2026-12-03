@@ -1,14 +1,9 @@
 package app;
 
-import dao.AlunoDAO;
-import dao.AreaDAO;
-import dao.ArquivoDAO;
-import dao.CursoDAO;
 import exception.CadastroIdenticoException;
 import exception.DadoInvalidoException;
 import exception.JaCadastradoException;
 import exception.NaoEncontradoException;
-import exception.PersistenciaException;
 import model.*;
 
 import java.util.ArrayList;
@@ -27,22 +22,6 @@ public class Sistema {
         this.areas = new LinkedHashMap<>();
         this.cursos = new LinkedHashMap<>();
         this.alunos = new LinkedHashMap<>();
-    }
-
-    // Áreas antes dos cursos e cursos antes dos alunos, para cada DAO achar as referências.
-    // Só troca os dados do sistema se tudo foi lido sem erro.
-    public void carregarDados() throws PersistenciaException {
-        Map<String, Area> novasAreas = new AreaDAO().carregar();
-        Map<String, Curso> novosCursos = new CursoDAO().carregar(novasAreas);
-        Map<String, Aluno> novosAlunos = new AlunoDAO().carregar(novosCursos);
-
-        this.areas = novasAreas;
-        this.cursos = novosCursos;
-        this.alunos = novosAlunos;
-    }
-
-    public void salvarDados() throws PersistenciaException {
-        ArquivoDAO.salvar(areas.values(), cursos.values(), alunos.values());
     }
 
     public void cadastrarArea(Area area) throws JaCadastradoException {
